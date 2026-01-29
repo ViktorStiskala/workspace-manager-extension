@@ -118,8 +118,9 @@ async function initialize(): Promise<void> {
     // Run diagnostics validation on initialization
     await diagnosticsService.validate();
 
-    const workspace = await workspaceConfig.load();
-    const autoSync = workspace.settings[SETTINGS_KEYS.autoSyncEnabled] === true;
+    // Use VS Code configuration API to respect user settings hierarchy
+    const config = vscode.workspace.getConfiguration('workspaceManager');
+    const autoSync = config.get<boolean>('autoSync.enabled', false);
 
     if (autoSync) {
       fileWatcher.startWatching();
@@ -146,8 +147,9 @@ async function handleConfigurationChange(): Promise<void> {
   outputChannel.appendLine('Configuration changed');
 
   try {
-    const workspace = await workspaceConfig.load();
-    const autoSync = workspace.settings[SETTINGS_KEYS.autoSyncEnabled] === true;
+    // Use VS Code configuration API to respect user settings hierarchy
+    const config = vscode.workspace.getConfiguration('workspaceManager');
+    const autoSync = config.get<boolean>('autoSync.enabled', false);
 
     if (autoSync && !fileWatcher.isActive()) {
       fileWatcher.startWatching();

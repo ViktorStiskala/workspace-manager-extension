@@ -30,14 +30,15 @@ export class ForwardSyncService {
    * Merge order: Root settings → subFolderSettings.defaults → filter rootSettings.exclude → folders[].settings → output
    */
   async sync(): Promise<number> {
-    const workspace = await this.workspaceConfig.load();
-    const globalSettings = workspace.settings;
-
-    // Check if forward sync is enabled
-    if (globalSettings[SETTINGS_KEYS.syncEnabled] === false) {
+    // Check if forward sync is enabled (use VS Code config API to respect user settings)
+    const config = vscode.workspace.getConfiguration('workspaceManager');
+    if (config.get<boolean>('sync.enabled', true) === false) {
       this.outputChannel.appendLine('Forward sync skipped: sync.enabled is false');
       return 0;
     }
+
+    const workspace = await this.workspaceConfig.load();
+    const globalSettings = workspace.settings;
 
     // Get subFolderSettings.defaults and exclude patterns
     const subFolderDefaults = (globalSettings[SETTINGS_KEYS.syncSubFolderSettingsDefaults] as Settings) ?? {};

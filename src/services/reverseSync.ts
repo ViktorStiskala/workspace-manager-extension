@@ -48,10 +48,12 @@ export class ReverseSyncService {
       }
 
       // Check if reverse sync is enabled (folder setting has precedence over root)
+      // Use VS Code config API for root setting to respect user settings hierarchy
       const folderReverseSyncEnabled = folder.settings?.[SETTINGS_KEYS.reverseSyncEnabled];
-      const rootReverseSyncEnabled = workspace.settings[SETTINGS_KEYS.reverseSyncEnabled];
+      const config = vscode.workspace.getConfiguration('workspaceManager');
+      const rootReverseSyncEnabled = config.get<boolean>('reverseSync.enabled', true);
 
-      const isEnabled = folderReverseSyncEnabled ?? rootReverseSyncEnabled ?? true;
+      const isEnabled = folderReverseSyncEnabled ?? rootReverseSyncEnabled;
 
       if (!isEnabled) {
         this.outputChannel.appendLine(

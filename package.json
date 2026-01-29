@@ -2,12 +2,13 @@
   "name": "workspace-manager",
   "displayName": "Workspace Manager",
   "description": "Bidirectional sync between workspace file and folder settings",
-  "version": "1.0.0",
-  "publisher": "your-publisher",
+  "version": "1.0.1",
+  "publisher": "ViktorStiskala",
   "repository": {
     "type": "git",
     "url": "https://github.com/ViktorStiskala/workspace-manager-extension.git"
   },
+  "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
   },

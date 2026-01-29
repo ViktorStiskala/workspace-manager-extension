@@ -11,7 +11,6 @@ import { ForwardSyncService } from './forwardSync';
 import { ReverseSyncService } from './reverseSync';
 import { WorkspaceConfigService } from './workspaceConfig';
 import { DiagnosticsService } from './diagnostics';
-import { SETTINGS_KEYS } from '../types';
 
 export class FileWatcherService {
   private workspaceConfig: WorkspaceConfigService;
@@ -182,8 +181,7 @@ export class FileWatcherService {
    */
   private async triggerForwardSync(): Promise<void> {
     // Check if auto sync is enabled
-    const isAutoSyncEnabled = await this.isAutoSyncEnabled();
-    if (!isAutoSyncEnabled) {
+    if (!this.isAutoSyncEnabled()) {
       this.outputChannel.appendLine('Forward sync skipped: autoSync is disabled');
       return;
     }
@@ -209,8 +207,7 @@ export class FileWatcherService {
    */
   private async triggerReverseSync(folderPath: string): Promise<void> {
     // Check if auto sync is enabled
-    const isAutoSyncEnabled = await this.isAutoSyncEnabled();
-    if (!isAutoSyncEnabled) {
+    if (!this.isAutoSyncEnabled()) {
       this.outputChannel.appendLine('Reverse sync skipped: autoSync is disabled');
       return;
     }
@@ -233,15 +230,13 @@ export class FileWatcherService {
 
   /**
    * Check if auto sync is enabled
+   *
+   * Uses VS Code configuration API to respect user settings hierarchy
+   * (default → user → workspace)
    */
-  private async isAutoSyncEnabled(): Promise<boolean> {
-    try {
-      const workspace = await this.workspaceConfig.load();
-      const autoSync = workspace.settings[SETTINGS_KEYS.autoSyncEnabled];
-      return autoSync === true;
-    } catch {
-      return false; // Default to disabled
-    }
+  private isAutoSyncEnabled(): boolean {
+    const config = vscode.workspace.getConfiguration('workspaceManager');
+    return config.get<boolean>('autoSync.enabled', false);
   }
 
   /**
