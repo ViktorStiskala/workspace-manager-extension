@@ -12,7 +12,13 @@ import * as jsonc from 'jsonc-parser';
 import { WorkspaceConfigService } from './workspaceConfig';
 import { SettingsMerger } from './settingsMerger';
 import { PatternMatcher } from '../utils/patternMatcher';
-import { SETTINGS_KEYS, WORKSPACE_MANAGER_PREFIX, type Settings, type FolderConfig } from '../types';
+import {
+  SETTINGS_KEYS,
+  WORKSPACE_MANAGER_PREFIX,
+  normalizeExcludePatterns,
+  type Settings,
+  type FolderConfig,
+} from '../types';
 
 export class ReverseSyncService {
   private workspaceConfig: WorkspaceConfigService;
@@ -135,7 +141,7 @@ export class ReverseSyncService {
     const withDefaults = this.merger.merge(rootWithoutWM, subFolderDefaults);
 
     // 3. Apply rootSettings.exclude (filter - "don't inherit")
-    const excludePatterns = (globalSettings[SETTINGS_KEYS.syncRootSettingsExclude] as string[]) ?? [];
+    const excludePatterns = normalizeExcludePatterns(globalSettings[SETTINGS_KEYS.syncRootSettingsExclude]);
     const matcher = new PatternMatcher(excludePatterns);
     const filtered: Settings = {};
     for (const [key, value] of Object.entries(withDefaults)) {

@@ -49,8 +49,14 @@ alwaysApply: true
 
 - All `workspaceManager.*` settings keys are defined in `src/types.ts` as `SETTINGS_KEYS`
 - Use `WORKSPACE_MANAGER_PREFIX` constant to check for workspaceManager settings
-- Root-only settings are: `autoSyncEnabled`, `syncEnabled`, `syncRootSettingsExclude`, `syncSubFolderSettingsDefaults`
+- Root-only settings are: `autoSyncEnabled`, `syncEnabled`, `syncRootSettingsExclude`, `syncSubFolderSettingsDefaults`, `explorerAutoCollapseRoot`, `explorerPreserveExpandedFolders`
 - Per-folder settings are: `reverseSyncEnabled`, `reverseSyncFolderSettingsExclude`
+- **MUST** use `normalizeExcludePatterns()` from `src/types.ts` when reading `syncRootSettingsExclude` (accepts `true | string[]`). **NEVER** cast the raw value directly.
+
+### Forward Sync Output
+
+- Forward sync skips writing `.vscode/settings.json` when the resulting settings are empty
+- If an existing `settings.json` becomes empty, it is deleted (along with `.vscode/` if empty)
 
 ## File Structure
 
@@ -65,7 +71,8 @@ src/
 │   ├── fileWatcher.ts      # File change detection with debouncing
 │   ├── diagnostics.ts      # Configuration issue detection
 │   ├── codeActions.ts      # Quick Fix implementations
-│   └── settingsMerger.ts   # Deep merge logic
+│   ├── settingsMerger.ts   # Deep merge logic
+│   └── explorerAutoCollapse.ts # Auto-collapse root folder in explorer
 └── utils/
     ├── patternMatcher.ts   # Picomatch wrapper with ! negation
     └── quickFixHint.ts     # Platform-aware keybinding hints

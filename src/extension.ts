@@ -11,6 +11,7 @@ import { ReverseSyncService } from './services/reverseSync';
 import { FileWatcherService } from './services/fileWatcher';
 import { DiagnosticsService } from './services/diagnostics';
 import { WorkspaceCodeActionProvider } from './services/codeActions';
+import { ExplorerAutoCollapseService } from './services/explorerAutoCollapse';
 import { SETTINGS_KEYS, type WorkspaceFile } from './types';
 import { initQuickFixHint } from './utils/quickFixHint';
 
@@ -21,6 +22,7 @@ let forwardSync: ForwardSyncService;
 let reverseSync: ReverseSyncService;
 let fileWatcher: FileWatcherService;
 let diagnosticsService: DiagnosticsService;
+let explorerAutoCollapse: ExplorerAutoCollapseService;
 
 /**
  * Extension activation
@@ -48,6 +50,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   reverseSync = new ReverseSyncService(workspaceConfig, outputChannel);
   diagnosticsService = new DiagnosticsService(workspaceConfig, outputChannel);
   fileWatcher = new FileWatcherService(workspaceConfig, forwardSync, reverseSync, diagnosticsService, outputChannel);
+  explorerAutoCollapse = new ExplorerAutoCollapseService(workspaceConfig, outputChannel);
 
   // Create status bar item
   statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
@@ -74,6 +77,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   context.subscriptions.push(outputChannel);
   context.subscriptions.push({ dispose: () => fileWatcher.dispose() });
   context.subscriptions.push({ dispose: () => diagnosticsService.dispose() });
+  context.subscriptions.push({ dispose: () => explorerAutoCollapse.dispose() });
 
   // Listen for configuration changes
   context.subscriptions.push(

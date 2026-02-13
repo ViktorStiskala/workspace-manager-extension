@@ -25,43 +25,6 @@ export interface WorkspaceFile {
 }
 
 /**
- * Extension settings (workspaceManager.*)
- */
-export interface ExtensionSettings {
-  /** Enable automatic sync via file watchers */
-  autoSync: boolean;
-  /** Forward sync settings */
-  sync: {
-    /** Enable forward sync (root settings -> folder .vscode/settings.json) */
-    enabled: boolean;
-    /** Patterns to exclude from forward sync (picomatch with ! negation) */
-    excludePatterns: string[];
-  };
-  /** Reverse sync settings */
-  reverseSync: {
-    /** Enable reverse sync (folder UI changes -> workspace file) */
-    enabled: boolean;
-    /** Patterns to exclude from reverse sync (picomatch with ! negation) */
-    excludePatterns: string[];
-  };
-}
-
-/**
- * Default extension settings
- */
-export const DEFAULT_EXTENSION_SETTINGS: ExtensionSettings = {
-  autoSync: false,
-  sync: {
-    enabled: true,
-    excludePatterns: [],
-  },
-  reverseSync: {
-    enabled: true,
-    excludePatterns: [],
-  },
-};
-
-/**
  * Settings keys for the extension configuration
  */
 export const SETTINGS_KEYS = {
@@ -71,9 +34,28 @@ export const SETTINGS_KEYS = {
   syncSubFolderSettingsDefaults: 'workspaceManager.sync.subFolderSettings.defaults',
   reverseSyncEnabled: 'workspaceManager.reverseSync.enabled',
   reverseSyncFolderSettingsExclude: 'workspaceManager.reverseSync.folderSettings.exclude',
+  explorerAutoCollapseRoot: 'workspaceManager.explorer.autoCollapseRoot',
+  explorerPreserveExpandedFolders: 'workspaceManager.explorer.preserveExpandedFolders',
 } as const;
 
 /**
  * Prefix for all workspaceManager settings - used to filter them from output
  */
 export const WORKSPACE_MANAGER_PREFIX = 'workspaceManager';
+
+/**
+ * Normalize exclude patterns setting value
+ *
+ * The `syncRootSettingsExclude` setting accepts either:
+ * - `true` — shorthand for `["**"]` (exclude all root settings)
+ * - `string[]` — picomatch patterns to exclude
+ * - anything else (including `false`) — treated as empty (no exclusions)
+ *
+ * @param value - Raw setting value from workspace file
+ * @returns Normalized string array of exclude patterns
+ */
+export function normalizeExcludePatterns(value: unknown): string[] {
+  if (value === true) return ['**'];
+  if (Array.isArray(value)) return value;
+  return [];
+}

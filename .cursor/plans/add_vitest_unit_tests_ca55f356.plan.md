@@ -49,7 +49,7 @@ Create `vitest.config.ts` at project root with TypeScript support.
 
 Test [src/utils/patternMatcher.ts](src/utils/patternMatcher.ts) with parametrized tests covering:
 
-`**isExcluded()` method:**
+`**isExcluded()` method:\*\*
 
 - Basic exclusion: `"editor.*"` excludes `editor.fontSize`, `editor.tabSize`
 - Non-matching: `"editor.*"` does NOT exclude `terminal.fontSize`
@@ -59,7 +59,7 @@ Test [src/utils/patternMatcher.ts](src/utils/patternMatcher.ts) with parametrize
 - Wildcard edge cases: `"*"` excludes everything, `"**"` behavior
 - Empty patterns: no exclusions
 
-`**filterSettings()` method:**
+`**filterSettings()` method:\*\*
 
 - Filters object correctly based on patterns
 - Returns partial object with non-excluded keys
@@ -70,7 +70,7 @@ Test [src/utils/patternMatcher.ts](src/utils/patternMatcher.ts) with parametrize
 
 Test [src/services/settingsMerger.ts](src/services/settingsMerger.ts) with parametrized tests covering:
 
-`**merge()` method - critical behavior:**
+`**merge()` method - critical behavior:\*\*
 
 - Deep merge: `{a: {b: 1}}` + `{a: {c: 2}}` = `{a: {b: 1, c: 2}}`
 - Override values: `{a: 1}` + `{a: 2}` = `{a: 2}`
@@ -82,7 +82,7 @@ Test [src/services/settingsMerger.ts](src/services/settingsMerger.ts) with param
 - Empty override: `{a: 1}` + `{}` = `{a: 1}`
 - Deep clone (no mutation): verify original objects unchanged
 
-`**diff()` method - critical behavior:**
+`**diff()` method - critical behavior:\*\*
 
 - Changed value: expected `{a: 1}`, current `{a: 2}` → `{a: 2}`
 - Added key: expected `{}`, current `{a: 1}` → `{a: 1}`
@@ -169,4 +169,3 @@ describe.each([
 - `tests/patternMatcher.test.ts` - PatternMatcher tests
 - `tests/settingsMerger.test.ts` - SettingsMerger tests
 - `tests/helpers.test.ts` - Helper function tests
-

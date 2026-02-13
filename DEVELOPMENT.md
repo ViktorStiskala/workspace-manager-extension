@@ -94,7 +94,8 @@ src/
 │   ├── settingsMerger.ts     # Deep merge with null removal
 │   ├── forwardSync.ts        # Root settings → folder .vscode/settings.json
 │   ├── reverseSync.ts        # Folder settings → workspace folders[].settings
-│   └── fileWatcher.ts        # Watch both directions with debounce
+│   ├── fileWatcher.ts        # Watch both directions with debounce
+│   └── explorerAutoCollapse.ts # Auto-collapse root folder in explorer
 └── utils/
     └── patternMatcher.ts     # picomatch wrapper with ! negation
 dist/                         # Build output (gitignored)

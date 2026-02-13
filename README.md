@@ -78,14 +78,16 @@ All settings are available in **Settings → Workspace → Extensions → Worksp
 
 ### Options
 
-| Setting                                               | Default | Where           | Precedence                 | Description                                                    |
-| ----------------------------------------------------- | ------- | --------------- | -------------------------- | -------------------------------------------------------------- |
-| `workspaceManager.autoSync.enabled`                   | `false` | Root only       | Root → Default             | Enable automatic sync via file watchers                        |
-| `workspaceManager.sync.enabled`                       | `true`  | Root only       | Root → Default             | Enable forward sync                                            |
-| `workspaceManager.sync.rootSettings.exclude`          | `[]`    | Root only       | Root → Default             | Patterns to NOT inherit from root (folders can still add them) |
-| `workspaceManager.sync.subFolderSettings.defaults`    | `{}`    | Root only       | Root → Default             | Default settings for all subfolders                            |
-| `workspaceManager.reverseSync.enabled`                | `true`  | Root and Folder | Folder → Root → Default    | Enable reverse sync                                            |
-| `workspaceManager.reverseSync.folderSettings.exclude` | `[]`    | Root and Folder | **Merged** (folder + root) | Patterns to exclude from reverse sync                          |
+| Setting                                               | Default | Where           | Precedence                 | Description                                                                              |
+| ----------------------------------------------------- | ------- | --------------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| `workspaceManager.autoSync.enabled`                   | `false` | Root only       | Root → Default             | Enable automatic sync via file watchers                                                  |
+| `workspaceManager.sync.enabled`                       | `true`  | Root only       | Root → Default             | Enable forward sync                                                                      |
+| `workspaceManager.sync.rootSettings.exclude`          | `[]`    | Root only       | Root → Default             | Patterns to NOT inherit from root, or `true` to exclude all (folders can still add them) |
+| `workspaceManager.sync.subFolderSettings.defaults`    | `{}`    | Root only       | Root → Default             | Default settings for all subfolders                                                      |
+| `workspaceManager.reverseSync.enabled`                | `true`  | Root and Folder | Folder → Root → Default    | Enable reverse sync                                                                      |
+| `workspaceManager.reverseSync.folderSettings.exclude` | `[]`    | Root and Folder | **Merged** (folder + root) | Patterns to exclude from reverse sync                                                    |
+| `workspaceManager.explorer.autoCollapseRoot`          | `false` | Root only       | Root → Default             | Auto-collapse root folder when switching to a file in a subfolder                        |
+| `workspaceManager.explorer.preserveExpandedFolders`   | `false` | Root only       | Root → Default             | Re-expand recently visited subfolders when auto-collapsing root                          |
 
 ### Per-Folder Settings
 
@@ -121,6 +123,16 @@ Use `!` prefix to exclude a pattern from exclusion (i.e., explicitly include it)
 ```
 
 Negations always take priority over regular patterns.
+
+### Exclude All Root Settings
+
+Set `sync.rootSettings.exclude` to `true` to prevent all root settings from being inherited. This is a shorthand for `["**"]`. Folders can still define their own settings explicitly, and `subFolderSettings.defaults` still applies.
+
+```json
+"workspaceManager.sync.rootSettings.exclude": true
+```
+
+**Note:** When all root settings are excluded and a folder has no settings of its own (and no `subFolderSettings.defaults`), the `.vscode/settings.json` file will not be created for that folder.
 
 ### "Don't Inherit" vs "Never Allow"
 
@@ -231,6 +243,8 @@ Some `workspaceManager.*` settings only work at the root level:
 - `workspaceManager.sync.enabled`
 - `workspaceManager.sync.rootSettings.exclude`
 - `workspaceManager.sync.subFolderSettings.defaults`
+- `workspaceManager.explorer.autoCollapseRoot`
+- `workspaceManager.explorer.preserveExpandedFolders`
 
 If these are placed in `folders[].settings`, they have no effect:
 
@@ -374,6 +388,12 @@ Three ways to control which settings appear in folder output:
     }
   ]
 }
+```
+
+Use `true` instead of patterns to exclude **all** root settings:
+
+```json
+"workspaceManager.sync.rootSettings.exclude": true
 ```
 
 **Option 3: `subFolderSettings.defaults`** — add defaults for all subfolders

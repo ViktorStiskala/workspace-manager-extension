@@ -11,7 +11,7 @@ import * as path from 'path';
 import { WorkspaceConfigService } from './workspaceConfig';
 import { SettingsMerger } from './settingsMerger';
 import { PatternMatcher } from '../utils/patternMatcher';
-import { SETTINGS_KEYS, WORKSPACE_MANAGER_PREFIX, type Settings } from '../types';
+import { SETTINGS_KEYS, WORKSPACE_MANAGER_PREFIX, normalizeExcludePatterns, type Settings } from '../types';
 
 export class ForwardSyncService {
   private workspaceConfig: WorkspaceConfigService;
@@ -42,7 +42,7 @@ export class ForwardSyncService {
 
     // Get subFolderSettings.defaults and exclude patterns
     const subFolderDefaults = (globalSettings[SETTINGS_KEYS.syncSubFolderSettingsDefaults] as Settings) ?? {};
-    const excludePatterns = (globalSettings[SETTINGS_KEYS.syncRootSettingsExclude] as string[]) ?? [];
+    const excludePatterns = normalizeExcludePatterns(globalSettings[SETTINGS_KEYS.syncRootSettingsExclude]);
     const matcher = new PatternMatcher(excludePatterns);
 
     let syncedCount = 0;
@@ -124,12 +124,20 @@ export class ForwardSyncService {
   /**
    * Write settings to a folder's .vscode/settings.json
    *
+   * If settings are empty, skips creation or deletes existing file.
+   * Also cleans up the .vscode directory if it becomes empty.
+   *
    * @returns true if the file was changed, false if content was identical
    */
   private async writeSettingsJson(folderPath: string, settings: Settings): Promise<boolean> {
     const resolvedPath = await this.workspaceConfig.resolveFolderPath(folderPath);
     const vscodeDir = path.join(resolvedPath, '.vscode');
     const settingsFile = path.join(vscodeDir, 'settings.json');
+
+    // If settings are empty, don't create/keep the file
+    if (Object.keys(settings).length === 0) {
+      return this.removeSettingsJsonIfExists(settingsFile, vscodeDir);
+    }
 
     // Write settings.json with proper formatting
     const newContent = JSON.stringify(settings, null, 4) + '\n';
@@ -149,6 +157,37 @@ export class ForwardSyncService {
 
     // Write the new content
     await fs.writeFile(settingsFile, newContent, 'utf-8');
+    return true;
+  }
+
+  /**
+   * Remove settings.json if it exists, and clean up empty .vscode directory
+   *
+   * @returns true if a file was deleted, false if nothing existed
+   */
+  private async removeSettingsJsonIfExists(settingsFile: string, vscodeDir: string): Promise<boolean> {
+    try {
+      await fs.access(settingsFile);
+    } catch {
+      // File doesn't exist, nothing to do
+      return false;
+    }
+
+    // Delete the settings.json file
+    await fs.unlink(settingsFile);
+    this.outputChannel.appendLine(`Removed empty ${settingsFile}`);
+
+    // Clean up .vscode directory if it's now empty
+    try {
+      const remaining = await fs.readdir(vscodeDir);
+      if (remaining.length === 0) {
+        await fs.rmdir(vscodeDir);
+        this.outputChannel.appendLine(`Removed empty ${vscodeDir}`);
+      }
+    } catch {
+      // Directory doesn't exist or can't be read, ignore
+    }
+
     return true;
   }
 }

@@ -433,7 +433,9 @@ export class WorkspaceCodeActionProvider implements vscode.CodeActionProvider {
           key === SETTINGS_KEYS.autoSyncEnabled ||
           key === SETTINGS_KEYS.syncEnabled ||
           key === SETTINGS_KEYS.syncRootSettingsExclude ||
-          key === SETTINGS_KEYS.syncSubFolderSettingsDefaults
+          key === SETTINGS_KEYS.syncSubFolderSettingsDefaults ||
+          key === SETTINGS_KEYS.explorerAutoCollapseRoot ||
+          key === SETTINGS_KEYS.explorerPreserveExpandedFolders
         ) {
           const value = jsonc.getNodeValue(valueNode);
 

@@ -19,6 +19,8 @@ const ROOT_ONLY_SETTINGS = [
   SETTINGS_KEYS.syncEnabled,
   SETTINGS_KEYS.syncRootSettingsExclude,
   SETTINGS_KEYS.syncSubFolderSettingsDefaults,
+  SETTINGS_KEYS.explorerAutoCollapseRoot,
+  SETTINGS_KEYS.explorerPreserveExpandedFolders,
 ];
 
 export class DiagnosticsService {
